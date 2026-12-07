@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Calculator</title><script src="os.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#2a2a2d;border-radius:12px;overflow:hidden;font-family:-apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",sans-serif;user-select:none;color:#fff}
+#top{height:46px}#disp{height:70px;text-align:right;padding:0 16px;font-size:46px;font-weight:300;line-height:70px;overflow:hidden;white-space:nowrap}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#1c1c1e;height:calc(100% - 116px)}
+button{border:0;font:inherit;font-size:20px;color:#fff;background:#636366;cursor:default}button:active{filter:brightness(1.4)}
+button.f{background:#4d4d50}button.o{background:#ff9f0a;font-size:26px}button.o.act{background:#fff;color:#ff9f0a}button.z{grid-column:span 2;text-align:left;padding-left:26px}
+</style></head><body>
+<div id="top" data-drag></div><div id="disp">0</div>
+<div id="pad"></div>
+<script>
+let cur='0',prev=null,op=null,fresh=true;
+const keys=[['AC','f'],['±','f'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['0','z'],['.'],['=','o']];
+const pad=document.getElementById('pad');
+pad.innerHTML=keys.map(k=>`<button class="${k[1]||''}" data-k="${k[0]}">${k[0]}</button>`).join('');
+const fmt=r=>isFinite(r)?String(parseFloat(r.toPrecision(9))):'Error';
+function show(){const d=document.getElementById('disp');let t=cur;if(!/e|Error/.test(t)&&!t.includes('.')&&t.length>3){t=Number(t).toLocaleString('en-US')}d.textContent=t;d.style.fontSize=t.length>9?'30px':t.length>7?'38px':'46px';
+ pad.querySelectorAll('.o').forEach(b=>b.classList.toggle('act',b.dataset.k===op&&fresh));
+ pad.querySelector('[data-k=AC]').textContent=(cur==='0'&&op===null)?'AC':'C'}
+function calc(){const b=parseFloat(cur);if(op==='+')return prev+b;if(op==='−')return prev-b;if(op==='×')return prev*b;if(op==='÷')return b===0?NaN:prev/b;return b}
+function press(k){
+ if(/^[0-9.]$/.test(k)){if(fresh){cur=k==='.'?'0.':k;fresh=false}else{if(k==='.'&&cur.includes('.'))return;if(cur.replace(/[-.]/g,'').length>=9)return;cur=cur==='0'&&k!=='.'?k:cur+k}}
+ else if(k==='AC'||k==='C'){cur='0';if(pad.querySelector('[data-k=AC]').textContent==='AC'){prev=null;op=null}fresh=true}
+ else if(k==='±'){cur=cur.startsWith('-')?cur.slice(1):(cur==='0'?cur:'-'+cur)}
+ else if(k==='%'){cur=fmt(parseFloat(cur)/100)}
+ else if(k==='='){if(op!==null){cur=fmt(calc());op=null;prev=null;fresh=true}}
+ else{if(op!==null&&!fresh){const r=calc();cur=fmt(r);prev=r}else prev=parseFloat(cur);op=k;fresh=true}
+ show()}
+pad.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+document.addEventListener('keydown',e=>{const m={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','Escape':'AC','Backspace':'AC','%':'%'};
+ if(/^[0-9.]$/.test(e.key))press(e.key);else if(m[e.key]){e.preventDefault();press(m[e.key])}});
+show();
+</script></body></html>

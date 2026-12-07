@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Terminal</title><script src="os.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1d1e20;color:#e8e8e8;border-radius:12px;overflow:hidden;font:13px/1.35 "SF Mono",Menlo,Consolas,"Cascadia Mono",monospace}
+#bar{height:38px;display:flex;align-items:center;justify-content:center;color:#a0a0a5;font:12px -apple-system,"Segoe UI",sans-serif;background:#2b2b2d;border-bottom:1px solid #000}
+#t{position:absolute;top:38px;bottom:0;left:0;right:0;overflow:auto;padding:8px 10px;user-select:text;cursor:text}
+.o{white-space:pre-wrap;word-break:break-all}.e{color:#ff6b6b}.p{color:#5ac8fa}
+#row{display:flex;gap:8px}#in{flex:1;background:none;border:0;outline:none;color:inherit;font:inherit;padding:0;min-width:0}
+</style></head><body>
+<div id="bar" data-drag></div><div id="t"><div id="out"></div><div id="row"><span id="pr" class="p"></span><input id="in" autocomplete="off" spellcheck="false"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const sys=(OSP&&OSP.sys)||{};const user=((OSP&&OSP.user)||'user').toLowerCase();const host='MacBook-Pro';
+let cwd=(OSP&&OSP.places&&OSP.places.home)||'C:\\';const home=cwd;let hist=[];try{hist=JSON.parse(localStorage.getItem('macos.termhist')||'[]')}catch(e){}let hi=hist.length,busy=false;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tilde=()=>cwd.toLowerCase().startsWith(home.toLowerCase())?'~'+cwd.slice(home.length).replace(/\\/g,'/'):cwd;
+const prompt=()=>`${user}@${host} ${tilde()==='~'?'~':tilde().split('/').pop().split('\\').pop()} %`;
+function setPr(){$('#pr').textContent=prompt();$('#bar').textContent=`${user} — -zsh — 80×24`}
+function print(t,c){const d=document.createElement('div');d.className='o '+(c||'');d.textContent=t;$('#out').appendChild(d);$('#t').scrollTop=1e9}
+print('Last login: '+new Date().toString().slice(0,24)+' on ttys001');setPr();
+function tr(line){
+ const m=line.match(/^(\S+)\s*(.*)$/s);const c=m[1],a=m[2];const noflags=a.replace(/(^|\s)-[a-zA-Z]+/g,'').trim();
+ switch(c){
+  case 'ls':case 'll':return `Get-ChildItem${/a/.test((a.match(/(^|\s)-[a-zA-Z]+/g)||[]).join(''))?' -Force':''} ${noflags} | ForEach-Object { if($_.PSIsContainer){$_.Name+'/'}else{$_.Name} }`;
+  case 'pwd':return '(Get-Location).Path';
+  case 'touch':return `New-Item -ItemType File -Force ${noflags} | Out-Null`;
+  case 'open':return `Start-Process ${noflags||'.'}`;
+  case 'whoami':return '$env:USERNAME.ToLower()';
+  case 'uname':return "'Darwin'";
+  case 'date':return 'Get-Date -Format "ddd MMM d HH:mm:ss yyyy"';
+  case 'which':return `(Get-Command ${noflags}).Source`;
+  case 'rm':return `Remove-Item ${/r/.test(a)?'-Recurse ':''}-Force ${noflags}`;
+  case 'cp':return `Copy-Item ${/r/.test(a)?'-Recurse ':''}${noflags}`;
+  case 'mv':return `Move-Item ${noflags}`;
+  case 'sw_vers':return "'ProductName:    macOS';'ProductVersion: 15.1';'BuildVersion:   24B83'";
+  default:return line;
+ }
+}
+async function run(line){
+ print(prompt()+' '+line);if(!line.trim())return;hist.push(line);hi=hist.length;try{localStorage.setItem('macos.termhist',JSON.stringify(hist.slice(-100)))}catch(e){}
+ const c=line.trim().split(/\s+/)[0];
+ if(c==='clear'){$('#out').innerHTML='';return}
+ if(c==='exit'){print('logout\n[Process completed] — close the window with the red button');return}
+ if(c==='neofetch'){print(`${user}@${host}\n------------------\nOS: macOS Sequoia (on ${sys.os||'Windows 11'})\nHost: ${sys.model||'PC'}\nCPU: ${sys.cpu||'?'}\nGPU: ${sys.gpu||'?'}\nMemory: ${sys.ram?(sys.ram/1073741824).toFixed(1)+' GiB':'?'}\nShell: zsh 5.9`,'p');return}
+ busy=true;try{
+  const r=await OSP.api('exec',{cmd:tr(line.trim()),cwd});
+  if(r.out&&r.out.trim()!=='')print(r.out.replace(/\s+$/,''));
+  if(r.err&&r.err.trim()!=='')print(r.err.replace(/\s+$/,''),'e');
+  cwd=r.cwd||cwd;
+ }catch(e){print('zsh: '+e.message,'e')}busy=false;setPr();
+}
+$('#in').addEventListener('keydown',async e=>{
+ if(e.key==='Enter'&&!busy){const v=$('#in').value;$('#in').value='';await run(v);$('#in').focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0)$('#in').value=hist[--hi]}
+ else if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length-1)$('#in').value=hist[++hi];else{hi=hist.length;$('#in').value=''}}
+ else if(e.ctrlKey&&e.key==='l'){e.preventDefault();$('#out').innerHTML=''}
+});
+$('#t').addEventListener('click',()=>{if(!getSelection().toString())$('#in').focus()});
+$('#in').focus();
+window.OSCmd=c=>{if(c==='clear'){$('#out').innerHTML=''}};
+</script></body></html>

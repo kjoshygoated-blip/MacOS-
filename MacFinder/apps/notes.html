@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Notes</title><script src="os.js"></script>
+<style>
+:root{--bg:#fff;--side:#f5f3ea;--line:#e3e0d3;--text:#1d1d1f;--sub:#8e8e93;--sel:#ffe27a;--hov:rgba(0,0,0,.06)}
+:root[data-theme=dark]{--bg:#1e1e1e;--side:#2a2a2b;--line:#3a3a3c;--text:#f2f2f7;--sub:#98989d;--sel:#8a6d00;--hov:rgba(255,255,255,.08)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#app{display:flex;height:100%}#side{width:250px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
+#sh{height:68px;padding:0 12px;display:flex;align-items:flex-end;padding-bottom:8px}
+#q{width:100%;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 8px;font:inherit;outline:none;user-select:text}
+#list{flex:1;overflow:auto;padding:6px 8px}
+.n{padding:8px 10px;border-radius:8px;margin-bottom:2px}.n:hover{background:var(--hov)}.n.on{background:var(--sel)}.n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n span{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.n.on span{color:inherit;opacity:.7}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}#tb{height:52px;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 14px;border-bottom:1px solid var(--line)}
+.btn{width:32px;height:28px;border:0;border-radius:6px;background:none;color:var(--text);font-size:16px}.btn:hover{background:var(--hov)}
+#date{text-align:center;color:var(--sub);font-size:11px;padding:10px}
+#ed{flex:1;border:0;outline:none;resize:none;background:none;color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",sans-serif;padding:4px 28px 28px;user-select:text}
+</style></head><body><div id="app">
+<div id="side"><div id="sh" data-drag><input id="q" placeholder="Search"></div><div id="list"></div></div>
+<div id="main"><div id="tb" data-drag><button class="btn" id="del" title="Delete">🗑</button><button class="btn" id="new" title="New Note">✎</button></div><div id="date"></div><textarea id="ed" placeholder="Start typing…"></textarea></div></div>
+<script>
+const $=s=>document.querySelector(s);let notes=[];try{notes=JSON.parse(localStorage.getItem('macos.notes')||'[]')}catch(e){}
+if(!notes.length)notes=[{id:Date.now(),text:'Welcome to Notes\nYour notes are saved on this PC, inside this app.',t:Date.now()}];
+let cur=notes[0].id;const save=()=>localStorage.setItem('macos.notes',JSON.stringify(notes));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const title=n=>(n.text.split('\n')[0]||'New Note').slice(0,60);const prev=n=>(n.text.split('\n').slice(1).join(' ').trim()||'No additional text').slice(0,60);
+function list(){const q=$('#q').value.toLowerCase();$('#list').innerHTML=notes.filter(n=>n.text.toLowerCase().includes(q)).sort((a,b)=>b.t-a.t).map(n=>`<div class="n${n.id===cur?' on':''}" data-id="${n.id}"><b>${esc(title(n))}</b><span>${new Date(n.t).toLocaleDateString([],{month:'short',day:'numeric'})}  ${esc(prev(n))}</span></div>`).join('')}
+function open(id){cur=id;const n=notes.find(x=>x.id===id);$('#ed').value=n?n.text:'';$('#date').textContent=n?new Date(n.t).toLocaleString([],{dateStyle:'long',timeStyle:'short'}):'';list()}
+$('#list').onclick=e=>{const n=e.target.closest('.n');if(n)open(+n.dataset.id)};
+$('#ed').oninput=e=>{const n=notes.find(x=>x.id===cur);if(!n)return;n.text=e.target.value;n.t=Date.now();save();list()};
+$('#new').onclick=()=>{const n={id:Date.now(),text:'',t:Date.now()};notes.push(n);save();open(n.id);$('#ed').focus()};
+$('#del').onclick=()=>{notes=notes.filter(x=>x.id!==cur);if(!notes.length)notes.push({id:Date.now(),text:'',t:Date.now()});save();open(notes[0].id)};
+$('#q').oninput=list;open(cur);
+window.OSCmd=c=>{if(c==='new')$('#new').click();else if(c==='del')$('#del').click()};
+</script></body></html>

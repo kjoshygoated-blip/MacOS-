@@ -1,0 +1,217 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>System Settings</title><script src="os.js"></script>
+<style>
+:root{--bg:#f5f5f7;--side:#ececef;--card:#fff;--line:#e2e2e6;--text:#1d1d1f;--sub:#86868b;--acc:#0a84ff;--hov:rgba(0,0,0,.06)}
+:root[data-theme=dark]{--bg:#1e1e20;--side:#2a2a2d;--card:#2c2c2e;--line:#3d3d40;--text:#f2f2f7;--sub:#98989d;--hov:rgba(255,255,255,.08)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#app{display:flex;height:100%}
+#side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
+#sdrag{height:46px;flex:none}
+#sq{margin:0 12px 8px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 10px 0 28px;font:inherit;outline:none;user-select:text;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:9px center}
+#sq:focus{border-color:var(--acc)}
+#nav{flex:1;overflow:auto;padding:0 10px 12px}
+.user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:6px}.user:hover{background:var(--hov)}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(#b9bcc6,#7d808c);overflow:hidden;flex:none;display:grid;place-items:end center}.av svg{width:34px;height:34px;fill:#eceef2;margin-bottom:-4px}
+.user b{display:block;font-size:13px}.user span{font-size:11px;color:var(--sub)}
+.i{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px;border-radius:7px}.i:hover{background:var(--hov)}.i.on{background:var(--acc);color:#fff}
+.ib{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;flex:none}.ib svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gap{height:12px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#hd{height:52px;flex:none;display:flex;align-items:center;gap:6px;padding:0 20px 0 14px}
+#hd b{font-size:15px;font-weight:700;margin-left:6px}
+.nb{width:26px;height:26px;border:0;background:none;border-radius:6px;font-size:20px;line-height:20px;color:var(--text);padding:0}.nb:hover{background:var(--hov)}.nb:disabled{opacity:.25;pointer-events:none}
+#body{flex:1;overflow:auto;padding:4px 28px 28px}
+.sec{font-size:13px;font-weight:600;margin:18px 4px 6px}.note{color:var(--sub);font-size:12px;margin:6px 6px 0}
+.g{background:var(--card);border-radius:10px;box-shadow:0 0 0 .5px var(--line);margin-bottom:6px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 14px;min-height:38px;border-bottom:1px solid var(--line)}.r:last-child{border:0}
+.r.click:hover{background:var(--hov)}
+.rl{min-width:0}.rs{color:var(--sub);font-size:11.5px;margin-top:1px}.rc{display:flex;align-items:center;gap:8px;color:var(--sub);flex:none}
+.chev{font-size:16px;opacity:.5}
+.sw{width:38px;height:22px;border-radius:11px;background:#c7c7cc;position:relative;transition:.2s;flex:none}
+:root[data-theme=dark] .sw{background:#5a5a5e}:root[data-theme=dark] .sw.on{background:#34c759}.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw.on{background:#34c759}.sw.on::after{left:18px}
+select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 22px 3px 8px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;max-width:260px}
+input[type=range]{width:190px;accent-color:var(--acc)}
+input[type=text]{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;outline:none;user-select:text;width:210px;text-align:right}
+button.b{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 12px;box-shadow:0 1px 1px rgba(0,0,0,.06)}button.b:active{filter:brightness(.92)}button.b.p{background:var(--acc);color:#fff;border-color:transparent}
+.modes{display:flex;gap:16px;padding:14px;justify-content:center}.mode{text-align:center}.mode .th{width:96px;height:64px;border-radius:9px;border:3px solid transparent;margin-bottom:6px;box-shadow:0 0 0 1px var(--line);position:relative;overflow:hidden}.mode.on .th{border-color:var(--acc)}
+.mode .th i{position:absolute;left:8px;top:12px;width:34px;height:22px;border-radius:4px;background:rgba(128,128,128,.35)}.mode .th u{position:absolute;left:0;right:0;top:0;height:6px}
+.sws{display:flex;gap:10px;padding:6px 0}.sws div{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.sws div.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.walls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}.wp .th{height:62px;border-radius:8px;border:3px solid transparent;box-shadow:0 0 0 1px var(--line);background-size:cover!important}.wp.on .th{border-color:var(--acc)}.wp div:last-child{text-align:center;margin-top:3px;font-size:11px}
+.prev{display:flex;gap:16px;padding:14px;align-items:center}.prev .big{width:150px;height:94px;border-radius:8px;box-shadow:0 0 0 1px var(--line);background-size:cover!important;flex:none}
+.hero{display:flex;flex-direction:column;align-items:center;padding:26px 0 14px}.hero .ic{width:110px;height:110px;border-radius:26px;background:linear-gradient(145deg,#7b5cf0,#d65fa8 60%,#ffb88a);display:grid;place-items:center;box-shadow:0 8px 24px rgba(120,80,200,.35);margin-bottom:12px}.hero .ic div{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.88)}.hero h1{margin:0;font-size:24px}.hero span{color:var(--sub)}
+.bar{height:8px;border-radius:4px;background:rgba(128,128,128,.25);overflow:hidden;width:200px}.bar i{display:block;height:100%;background:var(--acc)}
+.pane{animation:fade .15s}@keyframes fade{from{opacity:0}to{opacity:1}}
+.empty{text-align:center;color:var(--sub);padding:30px}
+</style></head><body><div id="app">
+<div id="side"><div id="sdrag" data-drag></div><input id="sq" placeholder="Search" autocomplete="off"><div id="nav"></div></div>
+<div id="main"><div id="hd" data-drag><button class="nb" id="bk">‹</button><button class="nb" id="fw">›</button><b id="ttl"></b></div><div id="body"></div></div></div>
+<input type="file" id="file" accept="image/*" style="display:none">
+<script>
+const $ = s => document.querySelector(s), O = OSP;
+const SV = {
+  wifi:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/>',
+  bt:'<path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  batt:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  half:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
+  hand:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  dock:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16h10"/>',
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>',
+  img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  spk:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  fp:'<circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 8 0v3M12 12v6"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M17 4a4 4 0 0 1 0 8M23 21v-2a4 4 0 0 0-3-3.9"/>',
+  kbd:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>',
+  mouse:'<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
+  pad:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 15h18"/>',
+  print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  saver:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 13l5-4 4 3 3-2 6 4"/>'
+};
+const PANES = [
+  ['Wi-Fi','wifi','#0a84ff',0],['Bluetooth','bt','#0a84ff',0],['Network','globe','#0a84ff',0],['Battery','batt','#30d158',0],
+  ['General','gear','#8e8e93',1],['Appearance','half','#1c1c1e',1],['Accessibility','eye','#0a84ff',1],['Control Center','sliders','#8e8e93',1],['Siri & Spotlight','search','#7d7aff',1],['Privacy & Security','hand','#0a84ff',1],
+  ['Desktop & Dock','dock','#1c1c1e',2],['Displays','sun','#0a84ff',2],['Wallpaper','img','#5ac8fa',2],['Screen Saver','saver','#5e5ce6',2],
+  ['Notifications','bell','#ff453a',3],['Sound','spk','#ff453a',3],['Focus','moon','#5e5ce6',3],['Screen Time','clock','#5e5ce6',3],
+  ['Lock Screen','lock','#1c1c1e',4],['Touch ID & Password','fp','#ff453a',4],['Users & Groups','users','#0a84ff',4],
+  ['Keyboard','kbd','#8e8e93',5],['Mouse','mouse','#8e8e93',5],['Trackpad','pad','#8e8e93',5],['Printers & Scanners','print','#8e8e93',5]
+];
+const D = {air:false,optCharge:true,trueTone:true,autoBright:true,natScroll:true,keyRepeat:70,keyDelay:50,trackSpeed:55,mouseSpeed:50,screenTime:false,siri:true,
+  alertSound:'Boop',previews:'When Unlocked',lockSaver:'Never',lockOff:'10 minutes',reqPw:'Immediately',largeClock:true,showUser:true,sbIcon:'Medium',scrollBars:'Automatically based on mouse or trackpad',
+  tint:true,res:'Default',autoLogin:'Off',nsSched:'Off',minEffect:'Scale effect',tabs:'In Full Screen Only',startup:true,zoomScroll:false,voiceover:false,sticky:false,saver:'Drift',saverAfter:'Never',
+  loc:true,filevault:false,fwall:true,tap:true,dictation:false,lang:'English'};
+const val = k => (k in O.settings) ? O.settings[k] : D[k];
+const set = (k, v, q) => O.set(k, v, q);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const row = (l, c, sub, go) => `<div class="r${go ? ' click' : ''}" ${go ? `data-go="${go}"` : ''}><div class="rl">${l}${sub ? `<div class="rs">${sub}</div>` : ''}</div><div class="rc">${c || ''}</div></div>`;
+const goRow = (l, v, to, sub) => row(l, `${v ? esc(v) : ''}<span class="chev">›</span>`, sub, to);
+const grp = (...r) => `<div class="g">${r.join('')}</div>`;
+const sec = t => `<div class="sec">${t}</div>`;
+const sw = k => `<div class="sw${val(k) ? ' on' : ''}" data-sw="${k}"></div>`;
+const sel = (k, opts) => `<select data-sel="${k}">${opts.map(o => { const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return `<option value="${esc(v)}"${String(val(k)) === String(v) ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+const rng = (k, min, max) => `<input type="range" data-rng="${k}" min="${min}" max="${max}" value="${val(k)}">`;
+const gb = b => b ? (b / 1073741824 >= 10 ? Math.round(b / 1073741824) : (b / 1073741824).toFixed(1)) + ' GB' : '—';
+const sys = () => O.sys || {};
+let wifiData = null;
+
+const P = {};
+P['Wi-Fi'] = () => {
+  const w = wifiData, s = O.settings; let h = grp(row('<b>Wi‑Fi</b>', sw('wifi')));
+  if (!s.wifi) return h + '<div class="note">Turn on Wi‑Fi to see available networks.</div>';
+  if (!w) { O.wifi().then(x => { wifiData = x; if (cur === 'Wi-Fi') render(); }); return h + '<div class="empty">Looking for networks…</div>'; }
+  if (w.current) h += sec('Known network') + grp(row(`<b>${esc(w.current)}</b>`, `Connected · signal ${w.signal}%`));
+  else if (w.ip) h += sec('Network') + grp(row('<b>Ethernet</b>', 'Connected'));
+  const others = (w.networks || []).filter(n => n.name !== w.current);
+  h += sec('Other networks') + (others.length ? grp(...others.map(n => row(esc(n.name), (n.secure ? '🔒 ' : '') + n.signal + '%'))) : '<div class="note">No other networks found.</div>');
+  if (w.ip) h += sec('Details') + grp(row('IP address', esc(w.ip)));
+  return h;
+};
+P['Bluetooth'] = () => grp(row('<b>Bluetooth</b>', sw('bt'), 'Now discoverable as “' + esc(sys().computer || 'This PC') + '”')) + sec('My devices') + `<div class="g"><div class="empty">${O.settings.bt ? 'No devices' : 'Bluetooth is off'}</div></div>`;
+P['Network'] = () => { const w = wifiData; if (!w) O.wifi().then(x => { wifiData = x; if (cur === 'Network') render(); }); return grp(row('Wi‑Fi', w ? (w.current ? 'Connected · ' + esc(w.current) : (w.ip ? 'Not connected' : '…')) : '…', null, 'Wi-Fi'), row('Ethernet', w && w.ip && !w.current ? 'Connected' : 'Not connected')) + (w && w.ip ? sec('Active connection') + grp(row('IP address', esc(w.ip))) : ''); };
+P['Battery'] = () => { const s = sys(), has = s.battery >= 0; return (has ? grp(row('<b>Battery level</b>', `<div class="bar"><i style="width:${s.battery}%"></i></div>${s.battery}%`), row('Power source', s.charging ? 'Power Adapter' : 'Battery')) : grp(row('Power source', 'Power Adapter'))) + sec('Options') + grp(row('Low Power Mode', sw('lowPower')), row('Show battery percentage in menu bar', sw('mbPct')), row('Optimized battery charging', sw('optCharge'), 'Reduces battery aging by learning your charging routine.')); };
+P['General'] = () => grp(goRow('About', '', 'About'), goRow('Software Update', '', 'Software Update'), goRow('Storage', '', 'Storage')) + grp(goRow('Date & Time', '', 'Date & Time'), row('Language & Region', val('lang') + '<span class="chev">›</span>'), row('Login Items', '<span class="chev">›</span>'));
+P['About'] = () => { const s = sys(); return `<div class="hero"><div class="ic"><div></div></div><h1>macOS Sequoia</h1><span>Version 15.1</span></div>` + grp(row('Name', esc(s.computer || '—')), row('Chip', esc(s.cpu || '—')), row('Memory', gb(s.ram)), row('Graphics', esc(s.gpu || '—')), row('Model', esc(((s.maker || '') + ' ' + (s.model || '')).trim() || '—')), ...(O.hw && O.hw.emu ? [row('Storage', (O.hw.storage >= 1000 ? (O.hw.storage / 1000) + ' TB' : O.hw.storage + ' GB'))] : []), row('Running on', esc((s.os || 'Windows') + (s.build ? ' (build ' + s.build + ')' : '')))); };
+P['Software Update'] = () => `<div class="hero"><div class="ic"><div></div></div><h1>macOS Sequoia 15.1</h1><span id="upd">Your Mac is up to date.</span><div style="margin-top:12px"><button class="b" data-act="update">Check for Updates</button></div></div>` + grp(row('Automatic updates', '<span class="chev">›</span>')) + sec('Reset') + grp(row('Reset This Mac', '<button class="b" data-act="reset">Reset…</button>', 'Erases your account and settings and reinstalls macOS. A Time Machine backup is made first.')) + grp(row('Time Machine', '<button class="b" data-act="tm">Open…</button>', 'Back up your data and restore it later.'));
+const fmtS = g => g >= 1000 ? (+(g / 1000).toFixed(2)) + ' TB' : Math.round(g) + ' GB';
+P['Storage'] = () => O.hw && O.hw.emu ? (h => { const u = h.used, c = [['macOS', u * .12], ['Applications', u * .30], ['Documents', u * .18], ['Photos', u * .22], ['Other', u * .18]]; return sec('Macintosh HD') + grp(row(`<div class="bar" style="width:100%"><i style="width:${u / h.storage * 100}%"></i></div>`, `${fmtS(h.storage - u)} available of ${fmtS(h.storage)}`)) + grp(...c.map(x => row(x[0], fmtS(x[1])))); })(O.hw) : (O.places ? O.places.drives : []).map(d => { const used = d.total - d.free; return sec(d.label + ' (' + d.name.replace('\\', '') + ')') + grp(row(`<div class="bar" style="width:100%"><i style="width:${used / d.total * 100}%"></i></div>`, `${gb(d.free)} available of ${gb(d.total)}`)); }).join('') || '<div class="empty">No drives</div>';
+P['Date & Time'] = () => grp(row('24-hour time', sw('clock24')), row('Show the day and date', sw('clockDate')), row('Show seconds', sw('clockSec'))) + sec('Now') + grp(row('Current time', `<span id="now">${new Date().toLocaleString()}</span>`));
+P['Appearance'] = () => {
+  const s = O.settings, m = (id, l, bg, bar) => `<div class="mode${s.theme === id ? ' on' : ''}" data-th="${id}"><div class="th" style="background:${bg}"><u style="background:${bar}"></u><i></i></div>${l}</div>`;
+  return grp(`<div class="modes">${m('light', 'Light', 'linear-gradient(#fff,#e6e6ea)', '#d8d8dc')}${m('dark', 'Dark', 'linear-gradient(#3a3a3e,#1c1c1e)', '#111')}${m('auto', 'Auto', 'linear-gradient(90deg,#fff 50%,#2c2c2e 50%)', '#999')}</div>`) +
+    grp(row('Accent color', `<div class="sws">${O.COLORS.map(c => `<div data-acc="${c}" class="${s.accent === c ? 'on' : ''}" style="background:${c};--c:${c}"></div>`).join('')}</div>`), row('Allow wallpaper tinting in windows', sw('tint')), row('Sidebar icon size', sel('sbIcon', ['Small', 'Medium', 'Large'])), row('Show scroll bars', sel('scrollBars', ['Automatically based on mouse or trackpad', 'When scrolling', 'Always'])));
+};
+P['Accessibility'] = () => sec('Display') + grp(row('Increase contrast', sw('contrast')), row('Reduce motion', sw('rmotion'), 'Turns off animations such as window and dock effects.'), row('Reduce transparency', sw('rtrans'), 'Makes the menu bar, dock and menus solid.')) + sec('Interaction') + grp(row('VoiceOver', sw('voiceover')), row('Zoom using scroll gesture', sw('zoomScroll')), row('Sticky Keys', sw('sticky')));
+P['Control Center'] = () => sec('Control Center modules') + grp(row('Wi‑Fi', sw('mbWifi'), 'Show in Menu Bar'), row('Bluetooth', sw('mbBt'), 'Show in Menu Bar'), row('Focus', sw('mbFocus'), 'Show in Menu Bar when on'), row('Sound', sw('mbSound'), 'Show in Menu Bar')) +
+  sec('Menu Bar Only') + grp(row('Spotlight', sw('mbSpot'), 'Show in Menu Bar'), row('Control Center', sw('mbCC'), 'Show in Menu Bar'), row('Battery', sw('mbBat'), 'Show in Menu Bar')) +
+  sec('Menu bar') + grp(row('Automatically hide and show the menu bar', sel('mbHide', [['never', 'Never'], ['always', 'Always']])), goRow('Clock Options…', '', 'Date & Time'));
+P['Siri & Spotlight'] = () => grp(row('Ask Siri', sw('siri'))) + sec('Spotlight results') + grp(row('Applications', sw('spApps')), row('Files & Folders', sw('spFiles')), row('Calculator', '<div class="sw on"></div>'));
+P['Privacy & Security'] = () => grp(row('Location Services', sw('loc')), goRow('Contacts', '', null), goRow('Camera', '', null), goRow('Microphone', '', null), goRow('Files and Folders', '', null)) + sec('Security') + grp(row('FileVault', sw('filevault'), 'Encrypts the disk'), row('Firewall', sw('fwall')));
+P['Desktop & Dock'] = () => sec('Dock') + grp(row('Size', rng('dock', 36, 84)), row('Magnification', sw('mag')), row('Magnification size', rng('magSize', 40, 100)), row('Position on screen', sel('dockPos', [['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']])), row('Minimize windows using', sel('minEffect', ['Genie effect', 'Scale effect'])),
+  row('Double-click a window’s title bar to', sel('dbl', [['zoom', 'Zoom'], ['minimize', 'Minimize'], ['none', 'Do nothing']])), row('Animate opening applications', sw('dockBounce')), row('Automatically hide and show the Dock', sw('dockHide')), row('Show indicators for open applications', sw('dockInd'))) +
+  sec('Desktop & Stage Manager') + grp(row('Show items on desktop', sw('deskIcons')), row('Stage Manager', sw('stage'))) + sec('Windows & Apps') + grp(row('Prefer tabs when opening documents', sel('tabs', ['Never', 'In Full Screen Only', 'Always'])));
+P['Displays'] = () => grp(row('<b>Built-in Display</b>', esc(innerWidth + ' × ' + innerHeight))) + grp(row('Brightness', rng('bright', 20, 100)), row('Automatically adjust brightness', sw('autoBright')), row('True Tone', sw('trueTone'))) +
+  sec('Night Shift') + grp(row('Night Shift', sw('night')), row('Color temperature', rng('nightAmt', 0, 100), 'Less warm ↔ More warm'), row('Schedule', sel('nsSched', ['Off', 'Sunset to Sunrise', 'Custom']))) + sec('Resolution') + grp(row('Looks like', sel('res', ['Larger Text', 'Default', 'More Space'])));
+P['Wallpaper'] = () => {
+  const s = O.settings, nm = s.wall === 'custom' ? 'Your picture' : String(s.wall).startsWith('c:') ? 'Solid color' : ((O.WALLS.find(w => w.id === s.wall) || {}).name || '');
+  return grp(`<div class="prev"><div class="big" style="background:${O.wallCSS(s.wall)}"></div><div><b>${esc(nm)}</b><div class="rs" style="margin:2px 0 10px">Current wallpaper</div><button class="b" data-act="addphoto">Add Photo…</button></div></div>`) +
+    sec('Pictures') + grp(`<div class="walls">${O.WALLS.map(w => `<div class="wp${s.wall === w.id ? ' on' : ''}" data-w="${w.id}"><div class="th" style="background:${w.css}"></div><div>${w.name}</div></div>`).join('')}${s.wallImg ? `<div class="wp${s.wall === 'custom' ? ' on' : ''}" data-w="custom"><div class="th" style="background:url('${s.wallImg}') center/cover"></div><div>Yours</div></div>` : ''}</div>`) +
+    sec('Colors') + grp(`<div class="walls" style="grid-template-columns:repeat(10,1fr)">${O.COLORS.map(c => `<div class="wp${s.wall === 'c:' + c ? ' on' : ''}" data-w="c:${c}"><div class="th" style="background:${c};height:34px"></div></div>`).join('')}</div>`);
+};
+P['Screen Saver'] = () => grp(row('Screen saver', sel('saver', ['Drift', 'Ken Burns', 'Flip-Up', 'Shifting Tiles', 'Message'])), row('Start after', sel('saverAfter', ['Never', '1 minute', '5 minutes', '10 minutes']))) + '<div class="note">Screen savers are previews only in this version.</div>';
+P['Notifications'] = () => grp(row('Show previews', sel('previews', ['Always', 'When Unlocked', 'Never'])), row('Allow notifications when mirroring', '<div class="sw"></div>')) + sec('Application notifications') + grp(...['Finder', 'Notes', 'Terminal', 'Calculator', 'System Settings'].map(a => row(a, '<span class="rs">Banners</span><span class="chev">›</span>'))) + '<div class="note">Notifications appear top right and are collected in Notification Center — click the clock to open it.</div>';
+P['Sound'] = () => grp(row('Output volume', rng('vol', 0, 100) + `<div class="sw${val('mute') ? '' : ' on'}" data-sw-inv="mute"></div>`), row('Play feedback when volume is changed', sw('feedback')), row('Play sound on startup', sw('startup'))) +
+  sec('Alert sound') + grp(row('Alert sound', sel('alertSound', ['Boop', 'Bottle', 'Glass', 'Ping', 'Pop', 'Sosumi']), 'Pick one to hear it')) + sec('Output') + grp(row('<b>Speakers</b>', 'Built-in')) + sec('Input') + grp(row('<b>Microphone</b>', 'Built-in'));
+P['Focus'] = () => grp(row('<b>Do Not Disturb</b>', sw('dnd'), 'Silence notifications and banners')) + sec('Focus modes') + grp(row('Sleep', '<span class="chev">›</span>'), row('Work', '<span class="chev">›</span>'), row('Personal', '<span class="chev">›</span>')) + '<div class="note">The moon appears in the menu bar while Do Not Disturb is on.</div>';
+P['Screen Time'] = () => `<div class="hero"><div class="ic" style="background:linear-gradient(145deg,#5e5ce6,#8e7cf5)"><div></div></div><h1>Screen Time</h1><span>${val('screenTime') ? 'Screen Time is on.' : 'Get insights into how you use your Mac.'}</span><div style="margin-top:12px"><button class="b p" data-act="screentime">${val('screenTime') ? 'Turn Off' : 'Turn On'}</button></div></div>`;
+P['Lock Screen'] = () => grp(row('Start Screen Saver when inactive', sel('lockSaver', ['Never', '2 minutes', '5 minutes', '10 minutes'])), row('Turn display off when inactive', sel('lockOff', ['1 minute', '5 minutes', '10 minutes', 'Never'])), row('Lock when inactive', sel('autoLock', [[0, 'Never'], [1, 'After 1 minute'], [5, 'After 5 minutes'], [15, 'After 15 minutes']]), 'Returns to the login screen'), row('Require password after screen saver begins', sel('reqPw', ['Immediately', 'After 5 seconds', 'After 1 minute']))) + grp(row('Show large clock', sw('largeClock')), row('Show user name and photo', sw('showUser')));
+P['Touch ID & Password'] = () => grp(row('Touch ID', '<button class="b">Add Fingerprint</button>', 'Use your fingerprint to unlock this Mac.'), row('Password', '<button class="b">Change…</button>', 'Any password works on this Mac.'));
+P['Users & Groups'] = () => grp(`<div class="prev"><div class="av" style="width:64px;height:64px"><svg viewBox="0 0 24 24" style="width:52px;height:52px"><circle cx="12" cy="8" r="5"/><path d="M2 24c0-6 5-9 10-9s10 3 10 9z"/></svg></div><div><b style="font-size:15px">${esc(O.name())}</b><div class="rs">Admin</div></div></div>`) +
+  grp(row('Full name', `<input type="text" data-txt="userName" value="${esc(O.settings.userName || O.user)}">`), row('Account', esc(O.user)), row('Automatically log in as', sel('autoLogin', ['Off', O.name()])));
+P['Keyboard'] = () => grp(row('Key repeat rate', rng('keyRepeat', 0, 100)), row('Delay until repeat', rng('keyDelay', 0, 100)), row('Adjust keyboard brightness in low light', '<div class="sw on"></div>'), row('Use F1, F2, etc. keys as standard function keys', '<div class="sw"></div>')) + grp(row('Keyboard Shortcuts…', '<button class="b" data-act="shortcuts">Show</button>'), row('Dictation', sw('dictation')));
+P['Mouse'] = () => grp(row('Tracking speed', rng('mouseSpeed', 0, 100)), row('Natural scrolling', sw('natScroll')));
+P['Trackpad'] = () => grp(row('Tracking speed', rng('trackSpeed', 0, 100)), row('Tap to click', sw('tap')), row('Natural scrolling', sw('natScroll')));
+P['Printers & Scanners'] = () => '<div class="g"><div class="empty">No printers<div style="margin-top:10px"><button class="b" data-act="addprinter">Add Printer, Scanner or Fax…</button></div></div></div>';
+
+let cur = 'Appearance', hist = ['Appearance'], hi = 0, dragging = false;
+const parentOf = {'About': 'General', 'Software Update': 'General', 'Storage': 'General', 'Date & Time': 'General'};
+function nav(q) {
+  q = (q || '').toLowerCase(); let last = -1;
+  let h = `<div class="user" data-go="Users & Groups"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M2 24c0-6 5-9 10-9s10 3 10 9z"/></svg></div><div><b>${esc(O.name())}</b><span>Apple Account</span></div></div>`;
+  PANES.forEach(p => {
+    if (q && !p[0].toLowerCase().includes(q)) return;
+    if (last !== -1 && p[3] !== last) h += '<div class="gap"></div>'; last = p[3];
+    h += `<div class="i${(parentOf[cur] || cur) === p[0] ? ' on' : ''}" data-go="${p[0]}"><span class="ib" style="background:${p[2]}"><svg viewBox="0 0 24 24">${SV[p[1]]}</svg></span>${p[0]}</div>`;
+  });
+  $('#nav').innerHTML = h;
+}
+function render() {
+  nav($('#sq').value); $('#ttl').textContent = cur; $('#bk').disabled = hi <= 0; $('#fw').disabled = hi >= hist.length - 1;
+  const f = P[cur]; $('#body').innerHTML = `<div class="pane">${f ? f() : ''}</div>`;
+}
+function go(p, push = true) { if (!P[p]) return; if (push) { hist = hist.slice(0, hi + 1); hist.push(p); hi = hist.length - 1; } cur = p; render(); $('#body').scrollTop = 0; }
+$('#bk').onclick = () => { if (hi > 0) { hi--; cur = hist[hi]; render(); } };
+$('#fw').onclick = () => { if (hi < hist.length - 1) { hi++; cur = hist[hi]; render(); } };
+$('#sq').oninput = () => nav($('#sq').value);
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g && g.dataset.go !== 'null') { go(g.dataset.go); return; }
+  const t = e.target.closest('[data-th]'); if (t) { set('theme', t.dataset.th); return; }
+  const a = e.target.closest('[data-acc]'); if (a) { set('accent', a.dataset.acc); return; }
+  const w = e.target.closest('[data-w]'); if (w) { set('wall', w.dataset.w); return; }
+  const s = e.target.closest('[data-sw]'); if (s) { const k = s.dataset.sw; set(k, !val(k)); return; }
+  if (e.target.closest('[data-sw-inv]')) { set('mute', !val('mute')); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return; const k = b.dataset.act;
+  if (k === 'addphoto') $('#file').click();
+  else if (k === 'reset') O.reset(); else if (k === 'tm') O.openApp('timemachine'); else if (k === 'update') { $('#upd').textContent = 'Checking for updates…'; setTimeout(() => { if ($('#upd')) $('#upd').textContent = 'Your Mac is up to date.'; }, 1400); }
+  else if (k === 'screentime') set('screenTime', !val('screenTime'));
+  else if (k === 'shortcuts') O.notify('Spotlight Ctrl+Space · Launchpad F4 · Quit Ctrl+Q · Close Alt+W · New window Alt+N · Minimize Ctrl+M', 'Keyboard Shortcuts', 'settings');
+  else if (k === 'addprinter') O.notify('No printers were found on your network.', 'Printers & Scanners', 'settings');
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.sel; if (k) { const v = e.target.value; set(k, /^-?\d+$/.test(v) ? +v : v); if (k === 'alertSound') O.beep(v); return; }
+  const t = e.target.dataset.txt; if (t) set(t, e.target.value.trim());
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.rng; if (!k) return; set(k, +e.target.value, true);
+  if (k === 'vol' && val('feedback')) O.beep('Pop');
+});
+document.addEventListener('pointerdown', e => { if (e.target.dataset && e.target.dataset.rng) dragging = true; });
+addEventListener('pointerup', () => { dragging = false; });
+$('#file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const sc = Math.min(1, 1920 / im.width), c = document.createElement('canvas'); c.width = im.width * sc; c.height = im.height * sc; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    set('wallImg', c.toDataURL('image/jpeg', 0.82)); set('wall', 'custom');
+  }; im.src = r.result; }; r.readAsDataURL(f); e.target.value = '';
+};
+window.OSRefresh = () => { const a = document.activeElement; if (dragging || (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'))) return; render(); };
+window.OSCmd = (c, a) => { if (c === 'pane') go(a); };
+setInterval(() => { const n = $('#now'); if (n) n.textContent = new Date().toLocaleString(); }, 1000);
+const initial = new URLSearchParams(location.search).get('pane'); if (initial && P[initial]) { cur = initial; hist = [initial]; }
+render();
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Time Machine</title><script src="os.js"></script>
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--text:#1d1d1f;--sub:#86868b;--line:#e2e2e6;--acc:#0a84ff;--inp:#fff;--r:#ff453a}
+:root[data-theme=dark]{--bg:#1c1c1e;--card:#2a2a2d;--text:#f2f2f7;--sub:#98989d;--line:#3a3a3e;--inp:#3a3a3d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#top{height:44px}#w{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:auto;padding:0 32px 28px;text-align:center}
+.ic{width:84px;height:84px;margin:6px auto 12px}h1{margin:0 0 4px;font-size:22px}.sub{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 0 0 .5px var(--line);text-align:left;margin-bottom:14px;overflow:hidden}
+.bk{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}.bk:last-child{border:0}.bk>div{flex:1}.bk b{display:block}.bk span{color:var(--sub);font-size:12px}
+.b{height:26px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit}.b.p{background:var(--acc);border-color:var(--acc);color:#fff}.b.d{color:var(--r)}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.empty{padding:26px;text-align:center;color:var(--sub)}
+#dlg{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none;align-items:flex-start;justify-content:center}
+#dlg>div{margin-top:0;width:360px;background:var(--card);border-radius:0 0 12px 12px;padding:18px 20px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.35)}#dlg p{margin:0 0 14px;line-height:1.45}#dlg .br{display:flex;gap:8px;justify-content:flex-end}
+.sw{display:inline-flex;align-items:center;gap:8px}input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+</style></head><body><div id="top" data-drag></div><div id="w"></div><div id="dlg"><div></div></div>
+<script>
+const P=new URLSearchParams(location.search),REC=P.get('rec')==='1';if(P.get('ov'))document.querySelectorAll('[data-drag]').forEach(e=>e.removeAttribute('data-drag'));
+const KEY='macos.tm';
+const O=(OSP&&OSP.tm)?OSP:{tm:{list:()=>JSON.parse(localStorage.getItem(KEY)||'[]'),backup(){alert('standalone')},restore(){},remove(){},exportData(){return'{}'},importData(){},auto:()=>true,setAuto(){}}};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const ICON='<svg class="ic" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f6f8"/><stop offset="1" stop-color="#c7c9d0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><circle cx="32" cy="32" r="21" fill="#0f6f6c"/><path d="M32 21v12l8 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.8 25a16.5 16.5 0 1 1-1.2 9" fill="none" stroke="#9be3d8" stroke-width="3" stroke-linecap="round"/><path d="M14.5 19.5l3.6 5.6 5.6-3.4" fill="none" stroke="#9be3d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function dlg(msg,btns){return new Promise(r=>{const d=$('#dlg');d.firstElementChild.innerHTML=`<p>${msg}</p><div class="br">${btns.map((b,i)=>`<button class="b${b.p?' p':''}" data-i="${i}">${b.t}</button>`).join('')}</div>`;d.style.display='flex';d.onclick=e=>{const b=e.target.closest('[data-i]');if(b){d.style.display='none';r(+b.dataset.i)}}})}
+function render(){
+  const l=O.tm.list(),last=l[0];
+  $('#w').innerHTML=ICON+`<h1>${REC?'Restore From Time Machine':'Time Machine'}</h1><p class="sub">${REC?'Select a backup to restore. Your Mac will restart when it finishes.':last?'Latest backup: '+new Date(last.t).toLocaleString():'No backups yet.'}</p>`
+   +(REC?'':`<div class="row"><button class="b p" id="bu">Back Up Now</button><label class="sw"><input type="checkbox" id="au" ${O.tm.auto()?'checked':''}> Back Up Automatically</label></div>`)
+   +`<div class="card">${l.map(b=>`<div class="bk"><div><b>${esc(new Date(b.t).toLocaleString())}</b><span>${esc(b.label)} · ${kb(b.size)}</span></div><button class="b p" data-r="${b.id}">Restore</button>${REC?'':`<button class="b d" data-d="${b.id}">Delete</button>`}</div>`).join('')||'<div class="empty">No Time Machine backups were found on Macintosh HD.<br>Use Import… to load a backup file.</div>'}</div>`
+   +`<div class="row"><button class="b" id="ex"${l.length?'':' disabled'}>Export Latest…</button><button class="b" id="im">Import…</button><input type="file" id="fi" accept=".json,.txt" style="display:none"></div>`;
+  const bu=$('#bu');if(bu)bu.onclick=()=>{O.tm.backup('Manual');render()};const au=$('#au');if(au)au.onchange=()=>O.tm.setAuto(au.checked);
+  $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([O.tm.exportData(l[0].id)],{type:'application/json'}));a.download='TimeMachine-'+new Date(l[0].t).toISOString().slice(0,10)+'.json';a.click()};
+  $('#im').onclick=()=>$('#fi').click();
+  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const k=await dlg('Import this backup? It replaces your current account, settings and Notes, and your Mac will restart.',[{t:'Cancel'},{t:'Import',p:1}]);if(k===1)O.tm.importData(r.result)};r.readAsText(f)};
+  $('#w').onclick=async e=>{const t=e.target;if(t.dataset.r){const b=l.find(x=>x.id===t.dataset.r);const k=await dlg('Restore the backup from '+esc(new Date(b.t).toLocaleString())+'? This replaces your current account, settings and Notes, and your Mac will restart.',[{t:'Cancel'},{t:'Restore',p:1}]);if(k===1)O.tm.restore(b.id)}
+    else if(t.dataset.d){O.tm.remove(t.dataset.d);render()}};
+}
+render();
+</script></body></html>

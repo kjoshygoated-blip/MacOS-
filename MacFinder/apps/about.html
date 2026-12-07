@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>About This Mac</title><script src="os.js"></script>
+<style>
+:root{--bg:#f2f2f4;--text:#1d1d1f;--sub:#86868b;--line:#d9d9dc}:root[data-theme=dark]{--bg:#2a2a2c;--text:#f2f2f7;--sub:#98989d;--line:#3d3d40}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#w{text-align:center;padding:48px 28px 20px}#ic{width:130px;height:130px;margin:6px auto 14px;border-radius:30px;background:linear-gradient(145deg,#7b5cf0,#d65fa8 60%,#ffb88a);box-shadow:0 10px 30px rgba(120,80,200,.4);display:grid;place-items:center}
+#ic div{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.88)}
+h1{margin:0;font-size:26px;font-weight:700}h2{margin:2px 0 18px;font-size:13px;font-weight:400;color:var(--sub)}
+.r{display:flex;gap:10px;padding:5px 0;text-align:left}.r b{width:128px;text-align:right;font-weight:600;color:var(--sub);flex:none}.r span{flex:1;user-select:text}
+#more{margin-top:14px;padding:6px 18px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--text);font:inherit}
+</style></head><body><div id="w" data-drag><div id="ic"><div></div></div><h1>macOS</h1><h2 id="v">Sequoia 15.1</h2><div id="rows"></div><button id="more" class="nodrag">More Info…</button></div>
+<script>
+const s=(OSP&&OSP.sys)||{};const gb=b=>b?Math.round(b/1073741824)+' GB':'—';
+const rows=[['Chip',s.cpu||'—'],['Memory',gb(s.ram)],['Graphics',s.gpu||'—'],...((OSP&&OSP.hw&&OSP.hw.emu)?[['Storage',OSP.hw.storage>=1000?(OSP.hw.storage/1000)+' TB':OSP.hw.storage+' GB']]:[]),['Model',(s.maker?s.maker+' ':'')+(s.model||'—')],['Serial number','C02'+Math.abs([...(s.computer||'PC')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)).toString(36).toUpperCase().padEnd(8,'X').slice(0,8)],['Running on',(s.os||'Windows')+(s.build?' (build '+s.build+')':'')]];
+document.getElementById('rows').innerHTML=rows.map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+document.getElementById('more').onclick=()=>OSP&&OSP.openApp('settings');
+</script></body></html>

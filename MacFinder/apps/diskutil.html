@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Disk Utility</title><script src="os.js"></script>
+<style>
+:root{--bg:#fff;--side:#ececef;--text:#1d1d1f;--sub:#86868b;--line:#dcdce0;--acc:#0a84ff;--inp:#fff;--card:#f5f5f7;--r:#ff453a;--g:#30d158}
+:root[data-theme=dark]{--bg:#1e1e20;--side:#28282b;--text:#f2f2f7;--sub:#98989d;--line:#3a3a3e;--inp:#3a3a3d;--card:#2a2a2d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#app{display:flex;height:100%}#sb{width:220px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:48px 10px}
+#sb h4{margin:6px 8px;font-size:11px;color:var(--sub);font-weight:600}.vol{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px}.vol.on{background:var(--acc);color:#fff}.vol.sub{padding-left:26px}.vol svg{width:18px;height:18px;flex:none}
+#mw{flex:1;display:flex;flex-direction:column;min-width:0}#tb{height:56px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid var(--line)}
+.t{width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 0;border-radius:6px;border:0;background:none;color:var(--text)}.t:hover{background:var(--card)}.t:disabled{opacity:.35}.t svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#main{flex:1;overflow:auto;padding:22px 30px}h2{margin:0 0 2px;font-size:20px}.sub2{color:var(--sub);margin:0 0 18px}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line);gap:1px;margin-bottom:8px}.bar i{display:block;height:100%}
+.grid{display:grid;grid-template-columns:160px 1fr 160px 1fr;gap:9px 14px;margin-top:20px;font-size:13px}.grid span{color:var(--sub);text-align:right}
+.b{height:26px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit}.b.p{background:var(--acc);border-color:var(--acc);color:#fff}.b.d{background:var(--r);border-color:var(--r);color:#fff}
+#dlg{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none;align-items:flex-start;justify-content:center;z-index:5}#dlg>div{width:420px;background:var(--bg);border-radius:0 0 12px 12px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#dlg p{margin:0 0 12px;line-height:1.45}#dlg .br{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}#dlg input,#dlg select{width:100%;height:26px;margin-bottom:10px;border-radius:6px;border:1px solid var(--line);background:var(--inp);color:var(--text);padding:0 8px;font:inherit}
+.log{height:170px;overflow:auto;background:var(--card);border-radius:6px;padding:8px 10px;font:11.5px/1.5 Consolas,monospace;user-select:text;margin:8px 0}.pb{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+</style></head><body><div id="app"><div id="sb" data-drag><h4>Internal</h4><div class="vol" id="v0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="10" rx="2.5"/><circle cx="17.5" cy="12" r="1" fill="currentColor"/></svg>Apple SSD</div><div class="vol sub on" style="background:var(--acc);color:#fff" id="v1">Macintosh HD</div><div class="vol sub" id="v2" style="opacity:.8">Macintosh HD - Data</div></div>
+<div id="mw"><div id="tb" data-drag>
+<button class="t" id="tFA"><svg viewBox="0 0 24 24"><path d="M6 4v6a5 5 0 0010 0V4M11 15v2a4 4 0 008 0v-1"/><circle cx="19" cy="14" r="1.6"/></svg>First Aid</button>
+<button class="t" id="tPT"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>Partition</button>
+<button class="t" id="tER"><svg viewBox="0 0 24 24"><path d="M5 18l8-12 6 4-7 10zM9 20h10"/></svg>Erase</button>
+<button class="t" id="tRS"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7M5 5v5h5"/></svg>Restore</button>
+<button class="t" id="tMT"><svg viewBox="0 0 24 24"><path d="M12 5v10M8 11l4 4 4-4M5 19h14"/></svg><span id="mtl">Unmount</span></button>
+<button class="t" id="tIN"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></div>
+<div id="main"></div></div></div><div id="dlg"><div></div></div>
+<script>
+const P=new URLSearchParams(location.search);if(P.get('ov'))document.querySelectorAll('[data-drag]').forEach(e=>e.removeAttribute('data-drag'));
+const H=(OSP&&OSP.hw)||{storage:512,used:187},$=s=>document.querySelector(s);let mounted=true;
+const fmt=g=>g>=1000?(+(g/1000).toFixed(2))+' TB':Math.round(g)+' GB';
+function main(){const t=H.storage,u=H.used,f=t-u;$('#main').innerHTML=`<h2>Macintosh HD</h2><p class="sub2">APFS Volume · ${mounted?'Mounted':'Not mounted'}</p><div class="bar"><i style="width:${u/t*100}%;background:#0a84ff"></i><i style="width:${f/t*100}%;background:var(--line)"></i></div><div style="color:var(--sub)">${fmt(u)} used · ${fmt(f)} available</div><div class="grid"><span>Mount Point:</span><div>/</div><span>Capacity:</span><div>${fmt(t)}</div><span>Type:</span><div>APFS Volume</div><span>Available:</span><div>${fmt(f)}</div><span>Owners:</span><div>Enabled</div><span>Used:</span><div>${fmt(u)}</div><span>Connection:</span><div>Apple Fabric</div><span>Device:</span><div>disk3s1s1</div><span>S.M.A.R.T. Status:</span><div>Verified</div><span>Snapshots:</span><div>3</div></div>`;['tFA','tER','tPT','tRS','tIN'].forEach(i=>$('#'+i).disabled=!mounted&&i!=='tIN');$('#mtl').textContent=mounted?'Unmount':'Mount'}
+function dlg(html,btns){return new Promise(r=>{const d=$('#dlg');d.firstElementChild.innerHTML=html+`<div class="br">${btns.map((b,i)=>`<button class="b${b.c?' '+b.c:''}" data-i="${i}">${b.t}</button>`).join('')}</div>`;d.style.display='flex';d.onclick=e=>{const b=e.target.closest('[data-i]');if(b){d.style.display='none';r(+b.dataset.i)}}})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('#tFA').onclick=async()=>{const k=await dlg('<p><b>Run First Aid on “Macintosh HD”?</b></p><p>First Aid will check the selected volume for errors and repair them if needed.</p>',[{t:'Cancel'},{t:'Run',c:'p'}]);if(k!==1)return;
+ const lines=['Running First Aid on “Macintosh HD” (disk3s1s1)…','Verifying file system.','Checking volume.','Checking the snapshot to unmount.','Checking the APFS volume superblock.','Checking the object map.','Checking the fsroot tree.','Checking the extent ref tree.','Verifying allocated space.','The volume /dev/rdisk3s1s1 appears to be OK.','File system check exit code is 0.','Operation successful.'];
+ const d=$('#dlg');d.firstElementChild.innerHTML='<p><b>Running First Aid…</b></p><div class="pb"><i id="pbi"></i></div><div class="log" id="lg"></div><div class="br"><button class="b p" id="fdone" disabled>Done</button></div>';d.style.display='flex';d.onclick=null;
+ for(let i=0;i<lines.length;i++){$('#lg').innerHTML+=lines[i]+'<br>';$('#lg').scrollTop=1e9;$('#pbi').style.width=((i+1)/lines.length*100)+'%';await sleep(380)}
+ $('#fdone').disabled=false;$('#fdone').onclick=()=>d.style.display='none'};
+$('#tPT').onclick=()=>dlg('<p><b>Partition isn’t available</b></p><p>APFS volumes share space inside one container, so a partition map isn’t needed. Use the add (+) button in a full Disk Utility to add a volume.</p>',[{t:'OK',c:'p'}]);
+$('#tRS').onclick=()=>dlg('<p><b>Restore “Macintosh HD”</b></p><p>To restore this volume from a backup, use Restore from Time Machine in macOS Recovery, or open the Time Machine app.</p>',[{t:'OK',c:'p'}]);
+$('#tIN').onclick=()=>dlg(`<p><b>Macintosh HD</b></p><p>APFS Volume · ${fmt(H.storage)} capacity · ${fmt(H.storage-H.used)} available<br>Device: disk3s1s1 · Mount point: / · S.M.A.R.T.: Verified</p>`,[{t:'OK',c:'p'}]);
+$('#tMT').onclick=()=>{mounted=!mounted;main()};
+$('#tER').onclick=async()=>{const d=$('#dlg');const k=await dlg('<p><b>Erase “Macintosh HD”?</b></p><p>Erasing deletes all data on this Mac’s account and settings and reinstalls macOS. A Time Machine backup is made first.</p><input id="en" value="Macintosh HD"><select><option>APFS</option><option>APFS (Encrypted)</option><option>Mac OS Extended (Journaled)</option></select>',[{t:'Cancel'},{t:'Erase',c:'d'}]);if(k!==1)return;
+ d.firstElementChild.innerHTML='<p><b>Erasing “Macintosh HD”…</b></p><div class="pb"><i id="pbi"></i></div>';d.style.display='flex';d.onclick=null;
+ for(let i=1;i<=10;i++){$('#pbi').style.width=i*10+'%';await sleep(280)}
+ if(OSP&&OSP.eraseAll)OSP.eraseAll();else d.style.display='none'};
+main();
+</script></body></html>

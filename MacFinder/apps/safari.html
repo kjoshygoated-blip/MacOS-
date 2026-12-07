@@ -1,0 +1,175 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Safari</title><script src="os.js"></script>
+<style>
+:root{--bg:#fff;--bar:#f1f1f3;--bar2:#e6e6e9;--field:rgba(0,0,0,.07);--fieldf:#fff;--text:#1d1d1f;--sub:#86868b;--line:#d4d4d8;--hov:rgba(0,0,0,.08);--acc:#0a84ff;--card:rgba(255,255,255,.72);--side:#ececef}
+:root[data-theme=dark]{--bg:#1e1e20;--bar:#2d2d30;--bar2:#252528;--field:rgba(255,255,255,.1);--fieldf:#3a3a3d;--text:#f2f2f7;--sub:#98989d;--line:#3d3d41;--hov:rgba(255,255,255,.1);--card:rgba(50,50,56,.72);--side:#28282b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font:13px -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none}
+#app{display:flex;flex-direction:column;height:100%}
+#tb{height:52px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 84px;background:var(--bar);border-bottom:1px solid var(--line)}
+.ib{width:30px;height:28px;border:0;border-radius:6px;background:none;color:var(--text);display:grid;place-items:center;opacity:.85}
+.ib:hover{background:var(--hov)}.ib:disabled{opacity:.28;pointer-events:none}.ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fw{flex:1;display:flex;justify-content:center;position:relative;min-width:0}
+#af{width:min(560px,100%);height:30px;border-radius:8px;background:var(--field);display:flex;align-items:center;padding:0 8px;position:relative;transition:background .15s,box-shadow .15s}
+#af.f{background:var(--fieldf);box-shadow:0 0 0 3px rgba(10,132,255,.45),0 0 0 .5px var(--acc)}
+#af .lk{width:12px;height:12px;flex:none;margin-right:6px;opacity:.55}
+#url{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--text);font:inherit;text-align:center;user-select:text}
+#af.f #url{text-align:left}
+#rl{width:24px;height:24px;margin-left:4px}#rl svg{width:14px;height:14px}
+#prog{position:absolute;left:0;bottom:0;height:2px;background:var(--acc);border-radius:2px;width:0;opacity:0;transition:width .3s,opacity .3s}
+#sug{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:min(560px,100%);background:var(--bar);border-radius:10px;box-shadow:0 0 0 .5px var(--line),0 12px 36px rgba(0,0,0,.3);padding:6px;display:none;z-index:20;animation:pop .12s ease-out}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(-4px)}to{opacity:1;transform:translateX(-50%)}}
+.sr{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px}.sr.on{background:var(--acc);color:#fff}.sr svg{width:15px;height:15px;flex:none;opacity:.8;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.sr b{font-weight:500}.sr span{opacity:.6;font-size:12px;margin-left:auto;white-space:nowrap}
+#tabs{height:30px;flex:none;display:none;background:var(--bar2);border-bottom:1px solid var(--line);padding:3px 6px;gap:4px;align-items:center}
+#tabs.show{display:flex}
+.tab{flex:1;max-width:260px;min-width:70px;height:24px;border-radius:6px;display:flex;align-items:center;padding:0 8px;gap:6px;font-size:12px;position:relative;color:var(--sub)}
+.tab.on{background:var(--bg);color:var(--text);box-shadow:0 0 0 .5px var(--line)}.tab:hover:not(.on){background:var(--hov)}
+.tab span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.tab i{font-style:normal;width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:14px;opacity:0}.tab:hover i,.tab.on i{opacity:.7}.tab i:hover{background:var(--hov)}
+#main{flex:1;display:flex;min-height:0;position:relative}
+#side{width:0;overflow:hidden;background:var(--side);border-right:0 solid var(--line);transition:width .25s cubic-bezier(.3,.8,.3,1);flex:none}
+#side.on{width:220px;border-right-width:1px}
+#side .in{width:220px;padding:14px 10px}#side h4{margin:4px 8px 8px;font-size:11px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.4px}
+.si{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:6px}.si:hover{background:var(--hov)}
+.fav{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:10px;flex:none}
+#pages{flex:1;position:relative;min-width:0}
+.pg{position:absolute;inset:0;display:none;background:#fff}.pg.on{display:block}
+.pg iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+/* start page */
+.sp{position:absolute;inset:0;overflow:auto;background:radial-gradient(900px 600px at 15% 0%,#ffb88a,transparent 60%),radial-gradient(900px 700px at 100% 100%,#6a7bd8,transparent 60%),linear-gradient(135deg,#c44fa6,#7b5cf0 60%,#3a5bbf);padding:46px 0 40px}
+.sp h3{margin:0 0 14px;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wrap{width:min(620px,88%);margin:0 auto 34px}
+.favs{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px}
+.fv{text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.fv div{text-shadow:none;width:68px;height:68px;margin:0 auto 8px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .12s}
+.fv:active div{transform:scale(.94)}.fv:hover div{filter:brightness(1.06)}
+.pr{background:var(--card);backdrop-filter:blur(30px) saturate(170%);border-radius:14px;padding:16px 18px;display:flex;gap:16px;align-items:center;color:var(--text)}
+.pr svg{width:38px;height:38px;flex:none}.pr b{font-size:26px;font-weight:700;display:block;line-height:1}.pr span{font-size:12px;color:var(--sub)}
+.cu{position:absolute;right:16px;bottom:14px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(20px)}
+/* blocked */
+.blk{position:absolute;inset:0;display:none;background:var(--bg);align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px}
+.pg.bl .blk{display:flex}.pg.bl iframe{display:none}
+.blk h2{margin:0;font-size:21px;font-weight:700}.blk p{margin:0;max-width:420px;color:var(--sub);line-height:1.5}
+.blk .lg{width:64px;height:64px;opacity:.5}
+.btn{margin-top:8px;height:26px;padding:0 16px;border-radius:6px;border:.5px solid var(--line);background:var(--fieldf);color:var(--text);font:inherit}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+#menu{position:absolute;right:12px;top:48px;background:var(--bar);border-radius:10px;box-shadow:0 0 0 .5px var(--line),0 12px 36px rgba(0,0,0,.3);padding:5px;display:none;z-index:30;min-width:190px}
+#menu div{padding:6px 12px;border-radius:5px}#menu div:hover{background:var(--acc);color:#fff}
+</style></head><body><div id="app">
+<div id="tb" data-drag>
+ <button class="ib nodrag" id="bSide" title="Show Sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9.5 5v14"/></svg></button>
+ <button class="ib nodrag" id="bBack" title="Back" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <button class="ib nodrag" id="bFwd" title="Forward" disabled><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <div id="fw" class="nodrag"><div id="af"><svg class="lk" viewBox="0 0 24 24" fill="currentColor" id="lock"><path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V8a3 3 0 00-6 0z"/></svg><input id="url" placeholder="Search or enter website name" spellcheck="false" autocomplete="off"><button class="ib" id="rl" title="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.1-5M19 4v4h-4"/></svg></button><div id="prog"></div></div><div id="sug"></div></div>
+ <button class="ib nodrag" id="bShare" title="Share"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg></button>
+ <button class="ib nodrag" id="bNew" title="New Tab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div id="tabs"></div>
+<div id="main"><div id="side"><div class="in"><h4>Favorites</h4><div id="sfav"></div><h4 style="margin-top:18px">History</h4><div id="shist"></div></div></div><div id="pages"></div></div>
+<div id="menu"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);if(new URLSearchParams(location.search).get('ov'))document.querySelectorAll('[data-drag]').forEach(e=>e.removeAttribute('data-drag'));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FAV=[['Apple','apple.com','#1d1d1f','A'],['iCloud','icloud.com','#3b9cff','☁'],['Google','google.com','#fff','G'],['YouTube','youtube.com','#ff0033','▶'],['Wikipedia','wikipedia.org','#fff','W'],['Facebook','facebook.com','#1877f2','f'],['Reddit','reddit.com','#ff4500','r'],['LinkedIn','linkedin.com','#0a66c2','in']];
+/* sites that refuse to be shown inside another page (the browser blocks them) */
+const NOFRAME=/(^|\.)(youtube\.com|youtu\.be|facebook\.com|instagram\.com|twitter\.com|x\.com|reddit\.com|netflix\.com|apple\.com|icloud\.com|amazon\.[a-z.]+|linkedin\.com|discord\.com|twitch\.tv|github\.com|roblox\.com|spotify\.com|openai\.com|chatgpt\.com|tiktok\.com|paypal\.com|microsoft\.com|live\.com|bing\.com|duckduckgo\.com)$/i;
+let tabs=[],cur=null,hist=[];try{hist=JSON.parse(localStorage.getItem('macos.safari.hist')||'[]')}catch(e){}
+const colorFor=h=>{const f=FAV.find(x=>h.endsWith(x[1]));return f?f[2]:'#8e8e93'};
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+function normalize(t){
+  t=t.trim();if(!t)return null;
+  if(/^[a-z]+:\/\//i.test(t))return t;
+  if(/^[^\s]+\.[a-z]{2,}([\/?#:].*)?$/i.test(t)&&!/\s/.test(t))return 'https://'+t;
+  if(/^localhost(:\d+)?([\/?#].*)?$/i.test(t))return 'http://'+t;
+  return 'https://www.google.com/search?q='+encodeURIComponent(t)+'&igu=1';
+}
+const isSearch=u=>/google\.com\/search\?/.test(u);
+const queryOf=u=>{try{return new URL(u).searchParams.get('q')||''}catch(e){return''}};
+function embedUrl(u){ // Google's home page only allows embedding with igu=1
+  try{const x=new URL(u);if(/(^|\.)google\.[a-z.]+$/.test(x.hostname)&&!x.searchParams.has('igu')){x.searchParams.set('igu','1');if(x.pathname==='/')x.pathname='/webhp';return x.toString()}}catch(e){}return u}
+function mkTab(url){
+  const t={id:Date.now()+Math.random(),stack:[],i:-1,title:'Start Page',el:document.createElement('div')};
+  t.el.className='pg';t.el.innerHTML='<iframe referrerpolicy="no-referrer" allow="clipboard-write"></iframe><div class="blk"></div><div class="sp"></div>';
+  $('#pages').appendChild(t.el);tabs.push(t);select(t);
+  if(url)go(t,url);else startPage(t);return t}
+function startPage(t){
+  t.title='Start Page';t.el.classList.remove('bl');t.el.querySelector('iframe').removeAttribute('src');
+  const sp=t.el.querySelector('.sp');sp.style.display='block';
+  sp.innerHTML=`<div class="wrap"><h3>Favorites</h3><div class="favs">${FAV.map(f=>`<div class="fv" data-u="${f[1]}"><div style="background:${f[2]};${f[2]==='#fff'?'color:#4285f4':''}">${f[3]}</div>${f[0]}</div>`).join('')}</div></div><div class="wrap"><h3>Privacy Report</h3><div class="pr"><svg viewBox="0 0 24 24"><path fill="#5ac8fa" d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.6 12l2.5 2.5 4.4-5"/></svg><div><b>${12+Math.floor(Math.random()*40)}</b><span>In the last seven days, Safari has prevented trackers from profiling you.</span></div></div></div><button class="cu nodrag" title="Customize">⚙︎</button>`;
+  sp.querySelectorAll('.fv').forEach(e=>e.onclick=()=>go(t,e.dataset.u));
+  t.stack=t.stack.slice(0,t.i+1);t.stack.push('');t.i=t.stack.length-1;sync()}
+function go(t,raw,push=true){
+  const u=normalize(raw);if(!u){return}
+  const host=hostOf(u);
+  if(push){t.stack=t.stack.slice(0,t.i+1);t.stack.push(u);t.i=t.stack.length-1}
+  load(t,u);addHist(u,host);sync()}
+function load(t,u){
+  const sp=t.el.querySelector('.sp'),fr=t.el.querySelector('iframe'),bk=t.el.querySelector('.blk');
+  sp.style.display='none';t.el.classList.remove('bl');
+  t.title=isSearch(u)?queryOf(u)+' - Google Search':hostOf(u);
+  if(NOFRAME.test(hostOf(u))&&!/(^|\.)google\./.test(hostOf(u))){
+    t.el.classList.add('bl');
+    bk.innerHTML=`<svg class="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><h2>${esc(hostOf(u))} can’t be shown here</h2><p>This website doesn’t allow itself to be displayed inside another window. Search it on Google instead, or open it in your browser.</p><div><button class="btn p" id="bks">Search Google</button> <button class="btn" id="bko">Open in Browser</button></div>`;
+    bk.querySelector('#bks').onclick=()=>go(t,'https://www.google.com/search?q='+encodeURIComponent(hostOf(u))+'&igu=1');bk.querySelector('#bko').onclick=()=>openExt(u);
+    sync();return}
+  progress(true);fr.onload=()=>progress(false);fr.src=embedUrl(u)}
+function progress(on){const p=$('#prog');if(on){p.style.transition='none';p.style.width='0';p.style.opacity=1;void p.offsetWidth;p.style.transition='width 1.2s cubic-bezier(.2,.7,.3,1)';p.style.width='80%'}else{p.style.transition='width .25s,opacity .4s .2s';p.style.width='100%';p.style.opacity=0}}
+function addHist(u,h){hist=hist.filter(x=>x.u!==u);hist.unshift({u,t:isSearch(u)?queryOf(u):h});hist=hist.slice(0,40);try{localStorage.setItem('macos.safari.hist',JSON.stringify(hist))}catch(e){}}
+function openExt(u){try{OSP&&OSP.api('open',{path:u}).catch(()=>{})}catch(e){}}
+function select(t){cur=t;tabs.forEach(x=>x.el.classList.toggle('on',x===t));sync()}
+function closeTab(t){const i=tabs.indexOf(t);t.el.remove();tabs.splice(i,1);if(!tabs.length){mkTab();return}if(cur===t)select(tabs[Math.max(0,i-1)]);else sync()}
+function curUrl(){return cur&&cur.stack[cur.i]||''}
+function sync(){
+  if(!cur)return;
+  $('#bBack').disabled=cur.i<=0;$('#bFwd').disabled=cur.i>=cur.stack.length-1;
+  const u=curUrl();if(document.activeElement!==$('#url'))$('#url').value=!u?'':isSearch(u)?'google.com':hostOf(u);
+  $('#lock').style.display=u?'':'none';
+  const tb=$('#tabs');tb.classList.toggle('show',tabs.length>1);
+  tb.innerHTML=tabs.map(t=>`<div class="tab${t===cur?' on':''}" data-id="${t.id}"><i data-x="1">×</i><span>${esc(t.title)}</span></div>`).join('');
+  document.title=cur.title;
+  $('#sfav').innerHTML=FAV.map(f=>`<div class="si" data-u="${f[1]}"><div class="fav" style="background:${f[2]};${f[2]==='#fff'?'color:#4285f4;box-shadow:inset 0 0 0 .5px #ccc':''}">${f[3]}</div>${f[0]}</div>`).join('');
+  $('#shist').innerHTML=hist.slice(0,10).map(h=>`<div class="si" data-u="${esc(h.u)}"><div class="fav" style="background:${colorFor(hostOf(h.u))}">${esc((h.t||'?')[0].toUpperCase())}</div><span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(h.t)}</span></div>`).join('')||'<div class="si" style="color:var(--sub)">No history</div>'}
+$('#tabs').onclick=e=>{const el=e.target.closest('.tab');if(!el)return;const t=tabs.find(x=>String(x.id)===el.dataset.id);if(e.target.dataset.x)closeTab(t);else select(t)};
+$('#side').onclick=e=>{const s=e.target.closest('.si');if(s&&s.dataset.u)go(cur,s.dataset.u)};
+$('#bSide').onclick=()=>$('#side').classList.toggle('on');
+$('#bNew').onclick=()=>{mkTab();$('#url').focus()};
+$('#bBack').onclick=()=>{if(cur.i>0){cur.i--;const u=cur.stack[cur.i];u?load(cur,u):startPage2(cur);sync()}};
+$('#bFwd').onclick=()=>{if(cur.i<cur.stack.length-1){cur.i++;const u=cur.stack[cur.i];u?load(cur,u):startPage2(cur);sync()}};
+function startPage2(t){const keep=t.stack,i=t.i;startPage(t);t.stack=keep;t.i=i}
+$('#rl').onclick=()=>{const u=curUrl();if(u)load(cur,u);else startPage2(cur)};
+$('#bShare').onclick=e=>{e.stopPropagation();const m=$('#menu');m.innerHTML='<div data-a="ext">Open in Browser</div><div data-a="copy">Copy Link</div><div data-a="new">New Tab</div>';m.style.display=m.style.display==='block'?'none':'block'};
+$('#menu').onclick=e=>{const a=e.target.dataset.a;$('#menu').style.display='none';if(a==='ext'&&curUrl())openExt(curUrl());else if(a==='copy'&&curUrl())navigator.clipboard&&navigator.clipboard.writeText(curUrl()).catch(()=>{});else if(a==='new')mkTab()};
+document.addEventListener('click',()=>{$('#menu').style.display='none'});
+/* address bar + suggestions */
+const url=$('#url'),sug=$('#sug');let si=0,sl=[];
+function suggest(){
+  const q=url.value.trim();if(!q){sug.style.display='none';return}
+  const L=[];const n=normalize(q);
+  L.push({u:q,l:q,s:/^https?:\/\//.test(n)&&!isSearch(n)?'Go to Website':'Google Search',k:'s'});
+  hist.filter(h=>(h.t+h.u).toLowerCase().includes(q.toLowerCase())).slice(0,3).forEach(h=>L.push({u:h.u,l:h.t,s:'History',k:'h'}));
+  FAV.filter(f=>f[0].toLowerCase().startsWith(q.toLowerCase())).slice(0,2).forEach(f=>L.push({u:f[1],l:f[0],s:f[1],k:'f'}));
+  sl=L;si=0;draw()}
+function draw(){sug.innerHTML=sl.map((x,i)=>`<div class="sr${i===si?' on':''}" data-i="${i}"><svg viewBox="0 0 24 24">${x.k==='s'?'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>':'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'}</svg><b>${esc(x.l)}</b><span>${esc(x.s)}</span></div>`).join('');sug.style.display='block'}
+url.addEventListener('focus',()=>{$('#af').classList.add('f');url.value=curUrl()?(isSearch(curUrl())?queryOf(curUrl()):curUrl()):'';setTimeout(()=>url.select(),0)});
+url.addEventListener('blur',()=>{setTimeout(()=>{$('#af').classList.remove('f');sug.style.display='none';sync()},120)});
+url.addEventListener('input',suggest);
+url.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const x=sl[si];const v=x&&sug.style.display==='block'?x.u:url.value;sug.style.display='none';url.blur();if(cur.stack[cur.i]===''||!curUrl())go(cur,v,true);else go(cur,v,true)}
+  else if(e.key==='ArrowDown'&&sl.length){e.preventDefault();si=(si+1)%sl.length;draw()}
+  else if(e.key==='ArrowUp'&&sl.length){e.preventDefault();si=(si-1+sl.length)%sl.length;draw()}
+  else if(e.key==='Escape'){url.blur()}});
+sug.addEventListener('mousedown',e=>{const r=e.target.closest('.sr');if(r){e.preventDefault();const x=sl[+r.dataset.i];sug.style.display='none';url.blur();go(cur,x.u)}});
+/* shortcuts */
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(e.ctrlKey&&k==='t'){e.preventDefault();mkTab();url.focus()}
+  else if(e.ctrlKey&&k==='w'){e.preventDefault();closeTab(cur)}
+  else if(e.ctrlKey&&k==='l'){e.preventDefault();url.focus()}
+  else if(e.ctrlKey&&k==='r'){e.preventDefault();$('#rl').click()}
+  else if(e.ctrlKey&&k==='['){e.preventDefault();$('#bBack').click()}
+  else if(e.ctrlKey&&k===']'){e.preventDefault();$('#bFwd').click()}});
+const q0=new URLSearchParams(location.search).get('open');
+mkTab(q0&&/^https?:/.test(q0)?q0:'');
+setTimeout(()=>{if(!curUrl())url.blur()},0);
+window.OSCmd=c=>{if(c==='new')mkTab()};
+</script></body></html>
